@@ -1,0 +1,50 @@
+# Routing Dapurku: URL bersih /v1/<modul> diteruskan ke file PHP modulnya.
+# Pola file-per-modul mengikuti praktikum; yang baru hanya pemetaan URL.
+RewriteEngine On
+
+# Apache+XAMPP kadang membuang header Authorization saat rewrite dipakai.
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Auth (file terpisah per aksi, seperti insertTM/editTM/deleTM di praktikum)
+RewriteRule ^auth/register$ auth/register.php [L]
+RewriteRule ^auth/login$ auth/login.php [L]
+RewriteRule ^auth/refresh$ auth/refresh.php [L]
+RewriteRule ^auth/logout$ auth/logout.php [L]
+RewriteRule ^auth/me$ auth/me.php [L]
+
+# Kategori
+RewriteRule ^kategori/([0-9]+)$ kategori.php?id=$1 [L,QSA]
+RewriteRule ^kategori$ kategori.php [L,QSA]
+
+# Bahan (+ penyesuaian stok cepat)
+RewriteRule ^bahan/([0-9]+)/stok$ bahan.php?id=$1&aksi=stok [L,QSA]
+RewriteRule ^bahan/([0-9]+)$ bahan.php?id=$1 [L,QSA]
+RewriteRule ^bahan$ bahan.php [L,QSA]
+
+# Daftar belanja: urutan penting, "otomatis" harus sebelum {id}
+RewriteRule ^daftar-belanja/otomatis$ daftar-belanja.php?aksi=otomatis [L,QSA]
+RewriteRule ^daftar-belanja/([0-9]+)/item$ item-belanja.php?daftar_id=$1 [L,QSA]
+RewriteRule ^daftar-belanja/([0-9]+)/status$ daftar-belanja.php?id=$1&aksi=status [L,QSA]
+RewriteRule ^daftar-belanja/([0-9]+)$ daftar-belanja.php?id=$1 [L,QSA]
+RewriteRule ^daftar-belanja$ daftar-belanja.php [L,QSA]
+
+# Item belanja
+RewriteRule ^item-belanja/([0-9]+)/check$ item-belanja.php?id=$1&aksi=check [L,QSA]
+RewriteRule ^item-belanja/([0-9]+)$ item-belanja.php?id=$1 [L,QSA]
+RewriteRule ^item-belanja$ item-belanja.php [L,QSA]
+
+# Riwayat: "ringkasan" harus sebelum {id}
+RewriteRule ^riwayat-belanja/ringkasan$ riwayat-belanja.php?aksi=ringkasan [L,QSA]
+RewriteRule ^riwayat-belanja/([0-9]+)/bukti$ riwayat-belanja.php?id=$1&aksi=bukti [L,QSA]
+RewriteRule ^riwayat-belanja/([0-9]+)$ riwayat-belanja.php?id=$1 [L,QSA]
+RewriteRule ^riwayat-belanja$ riwayat-belanja.php [L,QSA]
+
+# Dashboard
+RewriteRule ^dashboard/summary$ dashboard.php?aksi=summary [L,QSA]
+RewriteRule ^dashboard/bahan-menipis$ dashboard.php?aksi=bahan-menipis [L,QSA]
+
+RewriteRule ^health$ health.php [L]
+
+# Sisanya: 404 dengan envelope yang sama
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^.*$ notfound.php [L]
